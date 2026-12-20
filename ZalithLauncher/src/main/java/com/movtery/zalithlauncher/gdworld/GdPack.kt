@@ -37,10 +37,23 @@ object GdPack {
         GravitClient().use { it.availableProfiles() }
     }
 
-    suspend fun prepare(context: Context, profileId: String, progress: (GdProgress) -> Unit): Pair<String, String> = withContext(Dispatchers.IO) {
+    suspend fun prepare(context: Context, profileId: String, progress: (GdProgress) -> Unit): Pair<String, String> =
+        prepare(context, progress) { it.id == profileId }
+
+    internal suspend fun prepareInstalled(context: Context, versionName: String, progress: (GdProgress) -> Unit) {
+        prepare(context, progress) { it.versionName == versionName }
+    }
+
+    private suspend fun prepare(
+        context: Context,
+        progress: (GdProgress) -> Unit,
+        selectProfile: (GdProfile) -> Boolean
+    ): Pair<String, String> = withContext(Dispatchers.IO) {
         progress(GdProgress(GdProgress.Phase.CONNECT))
         GravitClient().use { client ->
-            val profile = client.availableProfiles().single { it.id == profileId }
+            val profile = checkNotNull(client.availableProfiles().singleOrNull(selectProfile)) {
+                "Select an available profile from the GDWorld home screen"
+            }
             runInterruptible { client.request("setProfile", JSONObject().put("uuid", profile.id)) }
             val mc = profile.minecraft
             val loader = profile.loader
