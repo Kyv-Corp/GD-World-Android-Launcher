@@ -24,7 +24,15 @@ jobs:
       - name: Install Android tools
         run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;25.2.9519653'
       - name: Test and build ARM64 APK
-        run: bash gradlew :ZalithLauncher:testDebugUnitTest :ZalithLauncher:assembleDebug -Darch=arm64 --stacktrace
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/gradle-debug.log"
+          if ! bash gradlew :ZalithLauncher:testDebugUnitTest :ZalithLauncher:assembleDebug -Darch=arm64 --stacktrace 2>&1 | tee "$log"; then
+            grep -E '^e:|^> Task .*FAILED|Execution failed for task|^> Could not|^Caused by:' "$log" | head -20 | while IFS= read -r line; do
+              printf '::error::%s\n' "${line//%/%25}"
+            done || true
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: GDWorld-Android-test
