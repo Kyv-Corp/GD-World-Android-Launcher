@@ -8,6 +8,7 @@
     <string name="gd_register">Utwórz konto</string>
     <string name="gd_reset">Zresetuj hasło</string>
     <string name="gd_pack">Paczka aktualizuje się automatycznie z serwera</string>
+    <string name="gd_no_profiles">Brak dostępnych zgodnych profili</string>
     <string name="gd_play">Graj</string>
     <string name="gd_cabinet">Konto na stronie</string>
     <string name="gd_logout">Wyloguj się</string>

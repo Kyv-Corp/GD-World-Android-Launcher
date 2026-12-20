@@ -8,6 +8,7 @@
     <string name="gd_register">Створити акаунт</string>
     <string name="gd_reset">Скинути пароль</string>
     <string name="gd_pack">Збірка оновлюється автоматично із сервера</string>
+    <string name="gd_no_profiles">Немає доступних сумісних профілів</string>
     <string name="gd_play">Грати</string>
     <string name="gd_cabinet">Кабінет на сайті</string>
     <string name="gd_logout">Вийти</string>

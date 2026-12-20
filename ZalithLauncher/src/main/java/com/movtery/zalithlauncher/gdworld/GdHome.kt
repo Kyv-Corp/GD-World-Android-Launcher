@@ -64,6 +64,10 @@ fun GdHome(events: EventViewModel, advanced: () -> Unit) {
     LaunchedEffect(busy) { events.sendKeepScreen(busy) }
     DisposableEffect(Unit) { onDispose { events.sendKeepScreen(false) } }
     val signedIn = account?.accountType == "GDWorld"
+    val playerId = account?.profileId.takeIf { signedIn }
+    var profiles by remember(playerId) { mutableStateOf<List<GdProfile>?>(null) }
+    var selected by remember(playerId) { mutableStateOf<String?>(null) }
+    var refreshing by remember(playerId) { mutableStateOf(playerId != null) }
     val gold = Color(0xffffd300)
     val genericError = stringResource(R.string.gd_error)
     val installerError = stringResource(R.string.gd_install_error)
@@ -91,6 +95,25 @@ fun GdHome(events: EventViewModel, advanced: () -> Unit) {
             finally { operation = null; progress = null }
         }
     }
+    suspend fun refreshProfiles() {
+        refreshing = true
+        try {
+            val available = GdPack.profiles()
+            profiles = available
+            if (available.none { it.id == selected }) selected = available.firstOrNull()?.id
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            profiles = null
+            selected = null
+            Logger.warning("GDWorld", "Profile refresh failed", e)
+        } finally {
+            refreshing = false
+        }
+    }
+    LaunchedEffect(playerId) {
+        if (playerId != null) refreshProfiles()
+    }
     MaterialTheme(colorScheme = darkColorScheme(primary = gold, secondary = gold, background = Color.Black, surface = Color(0xff272729))) {
         Box(Modifier.fillMaxSize()) {
             Image(painterResource(R.drawable.gd_background), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -108,16 +131,28 @@ fun GdHome(events: EventViewModel, advanced: () -> Unit) {
                 }
                 val sessionControls: @Composable () -> Unit = {
                     Text(account!!.username, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (!landscape) Text(stringResource(R.string.gd_pack))
-                    Button(modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !busy, colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color.Black), onClick = { run {
-                        val (name, address) = GdPack.prepare(context) { progress = it }
+                    if (refreshing) LinearProgressIndicator(Modifier.fillMaxWidth(), color = gold)
+                    else if (profiles.isNullOrEmpty()) {
+                        Text(if (profiles == null) genericError else stringResource(R.string.gd_no_profiles))
+                    }
+                    profiles.orEmpty().forEach { profile ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected == profile.id, onClick = { selected = profile.id }, enabled = !busy && !refreshing)
+                            Text(profile.title)
+                        }
+                    }
+                    TextButton(enabled = !busy && !refreshing, onClick = { run { refreshProfiles() } }) {
+                        Text(stringResource(R.string.generic_refresh))
+                    }
+                    Button(modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !busy && !refreshing && selected != null, colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color.Black), onClick = { run {
+                        val (name, address) = GdPack.prepare(context, checkNotNull(selected)) { progress = it }
                         val version = withTimeout(15000) { VersionsManager.versions.first { versions -> versions.any { it.getVersionName() == name } }.first { it.getVersionName() == name } }
                         status = launchingText
                         events.sendEvent(EventViewModel.Event.Launch.PlayServer(version, address))
                     } }) { Text(stringResource(R.string.gd_play)) }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         TextButton(enabled = !busy, onClick = { uri.openUri("https://gd-network.ddns.net/cabinet") }) { Text(stringResource(R.string.gd_cabinet)) }
-                        TextButton(enabled = !busy, onClick = { run {
+                        TextButton(enabled = !busy && !refreshing, onClick = { run {
                             withContext(Dispatchers.IO) { GdSession.clear() }
                             account?.let { AccountsManager.deleteAccount(it) }
                         } }) { Text(stringResource(R.string.gd_logout)) }
@@ -145,7 +180,7 @@ fun GdHome(events: EventViewModel, advanced: () -> Unit) {
                             } else if (!landscape) {
                                 sessionControls()
                             }
-                            if (landscape && signedIn) Text(stringResource(R.string.gd_pack))
+                            if (signedIn) Text(stringResource(R.string.gd_pack))
                             if (operation != null) {
                                 val current = progress
                                 if (current != null) {

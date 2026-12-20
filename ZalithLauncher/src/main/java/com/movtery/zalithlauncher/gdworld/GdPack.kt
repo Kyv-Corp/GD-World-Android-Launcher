@@ -22,25 +22,29 @@ import kotlin.coroutines.resumeWithException
 
 object GdPack {
     private val http = OkHttpClient()
-    suspend fun prepare(context: Context, progress: (GdProgress) -> Unit): Pair<String, String> = withContext(Dispatchers.IO) {
+
+    private suspend fun GravitClient.availableProfiles(): List<GdProfile> {
+        val player = runInterruptible { restore() }.getJSONObject("playerProfile")
+        val account = checkNotNull(com.movtery.zalithlauncher.game.account.AccountsManager.currentAccountFlow.value)
+        check(account.accountType == "GDWorld" && account.profileId == player.getString("uuid")) { "login" }
+        account.username = player.getString("username")
+        com.movtery.zalithlauncher.game.account.AccountsManager.suspendSaveAccount(account)
+        val profiles = runInterruptible { request("profiles") }.getJSONArray("profiles")
+        return GdProfile.available(profiles)
+    }
+
+    internal suspend fun profiles(): List<GdProfile> = withContext(Dispatchers.IO) {
+        GravitClient().use { it.availableProfiles() }
+    }
+
+    suspend fun prepare(context: Context, profileId: String, progress: (GdProgress) -> Unit): Pair<String, String> = withContext(Dispatchers.IO) {
         progress(GdProgress(GdProgress.Phase.CONNECT))
         GravitClient().use { client ->
-            val session = runInterruptible { client.restore() }
-            val account = checkNotNull(com.movtery.zalithlauncher.game.account.AccountsManager.currentAccountFlow.value)
-            val player = session.getJSONObject("playerProfile")
-            check(account.accountType == "GDWorld" && account.profileId == player.getString("uuid")) { "login" }
-            account.username = player.getString("username")
-            com.movtery.zalithlauncher.game.account.AccountsManager.suspendSaveAccount(account)
-            val profiles = runInterruptible { client.request("profiles") }.getJSONArray("profiles")
-            val profile = (0 until profiles.length()).map { profiles.getJSONObject(it) }.single { it.getString("title") == "GDWorldTest" }
-            runInterruptible { client.request("setProfile", JSONObject().put("uuid", profile.getString("uuid"))) }
-            val mc = profile.getString("version")
-            val args = profile.getJSONArray("clientArgs")
-            val loaderIndex = (0 until args.length()).firstOrNull { args.optString(it) == "--fml.neoForgeVersion" }
-                ?: error("loader")
-            val loader = args.getString(loaderIndex + 1)
-            require(mc.matches(Regex("[a-zA-Z0-9._-]+")) && loader.matches(Regex("[a-zA-Z0-9._-]+")))
-            val versionName = "GDWorld-$mc-$loader"
+            val profile = client.availableProfiles().single { it.id == profileId }
+            runInterruptible { client.request("setProfile", JSONObject().put("uuid", profile.id)) }
+            val mc = profile.minecraft
+            val loader = profile.loader
+            val versionName = profile.versionName
             val versionDir = PackFiles.resolve(File(getVersionsHome()), versionName)
             val installed = PackFiles.resolve(versionDir, ".gdworld-installed")
             if (!installed.exists()) {
@@ -81,13 +85,10 @@ object GdPack {
                 check(installing.delete())
             }
             progress(GdProgress(GdProgress.Phase.CHECK))
-            val update = runInterruptible { client.request("update", JSONObject().put("dirName", profile.getString("dir"))) }
+            val update = runInterruptible { client.request("update", JSONObject().put("dirName", profile.directory)) }
             sync(update, versionDir, progress)
-            val servers = profile.getJSONArray("servers")
-            val server = (0 until servers.length()).map { servers.getJSONObject(it) }.firstOrNull { it.optBoolean("isDefault") } ?: servers.getJSONObject(0)
-            val address = server.getString("serverAddress") + ":" + server.getInt("serverPort")
             VersionsManager.refresh("GDWorld", trySetVersion = versionName)
-            versionName to address
+            versionName to profile.address
         }
     }
 

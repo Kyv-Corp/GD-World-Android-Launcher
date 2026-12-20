@@ -4,7 +4,7 @@
 
 GDWorld's Android client is based on [ZalithLauncher2Plus](https://github.com/Star1xr/ZalithLauncher2Plus). The exact upstream revision is recorded in `UPSTREAM.json`. GDWorld changes and the original base are distributed under GPLv3; upstream copyright notices are retained.
 
-The home screen provides GDWorld sign-in, automatic preparation of the `GDWorldTest` pack, launch with a server connection, and access to the website account panel. The full Zalith interface is available through **Advanced features**. MobileGlues is the default renderer. Minecraft, NeoForge and mod versions come from the server profile; there are no special rules for individual mods. The Android base supplies renderers, Java and LWJGL; desktop native libraries are not copied.
+The home screen provides GDWorld sign-in, selection and automatic preparation of NeoForge packs available to the signed-in account, launch with a server connection, and access to the website account panel. The full Zalith interface is available through **Advanced features**. MobileGlues is the default renderer. Minecraft, NeoForge and mod versions come from the server profile; there are no special rules for individual mods. The Android base supplies renderers, Java and LWJGL; desktop native libraries are not copied.
 
 ## Current status
 

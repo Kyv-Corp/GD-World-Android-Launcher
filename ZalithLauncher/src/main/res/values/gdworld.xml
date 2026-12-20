@@ -8,6 +8,7 @@
     <string name="gd_register">Create account</string>
     <string name="gd_reset">Reset password</string>
     <string name="gd_pack">The server pack updates automatically</string>
+    <string name="gd_no_profiles">No compatible profiles available</string>
     <string name="gd_play">Play</string>
     <string name="gd_cabinet">Account website</string>
     <string name="gd_logout">Sign out</string>
