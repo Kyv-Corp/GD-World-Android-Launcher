@@ -66,6 +66,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
@@ -74,7 +75,6 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
@@ -88,11 +88,10 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.movtery.zalithlauncher.BuildConfig
@@ -108,9 +107,6 @@ import com.movtery.zalithlauncher.ui.components.MarkdownView
 import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.ScalingActionButton
 import com.movtery.zalithlauncher.ui.components.defaultMarkdownConfig
-import com.iffly.compose.markdown.config.MarkdownRenderConfig
-import com.iffly.compose.markdown.style.ListTheme
-import com.iffly.compose.markdown.style.MarkdownTheme
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
@@ -630,7 +626,10 @@ private fun LastLogCard(
                     Text(
                         text = remember(logFile) {
                             try {
-                                logFile.readText().take(2000)
+                                logFile.bufferedReader().use { reader ->
+                                    val preview = CharArray(2000)
+                                    String(preview, 0, reader.read(preview).coerceAtLeast(0))
+                                }
                             } catch (e: Exception) { "" }
                         },
                         style = MaterialTheme.typography.bodySmall,
@@ -706,7 +705,7 @@ private fun RightMenuContent(
         )
 
         var showList by remember { mutableStateOf(false) }
-        var versionManagerRow by remember { mutableStateOf<LayoutCoordinates?>(null) }
+        var versionManagerBounds by remember { mutableStateOf<Rect?>(null) }
         Box(
             modifier = Modifier.constrainAs(versionManagerLayout) {
                 start.linkTo(parent.start)
@@ -722,7 +721,7 @@ private fun RightMenuContent(
                     modifier = Modifier
                         .weight(1f)
                         .onGloballyPositioned { coordinates ->
-                            versionManagerRow = coordinates
+                            versionManagerBounds = coordinates.boundsInParent()
                         }
                 ) {
                     VersionManagerLayout(
@@ -748,13 +747,12 @@ private fun RightMenuContent(
                 }
             }
 
-            val menuAnchor = versionManagerRow
-            val menuAnchorBounds = menuAnchor?.boundsInParent()
+            val menuAnchorBounds = versionManagerBounds
             val menuAnchorX = menuAnchorBounds?.left ?: 0f
             val menuAnchorHeight = menuAnchorBounds?.height ?: 0f
 
             DropdownMenu(
-                expanded = showList && menuAnchor != null,
+                expanded = showList && menuAnchorBounds != null,
                 onDismissRequest = { showList = false },
                 modifier = Modifier.width(260.dp),
                 offset = DpOffset(
@@ -940,9 +938,23 @@ private fun ChangelogCard(
     LaunchedEffect(Unit) {
         try {
             val text = withContext(Dispatchers.IO) {
-                java.net.URL(changelogUrl).readText()
+                java.net.URI(changelogUrl).toURL().openConnection().apply {
+                    connectTimeout = 5000
+                    readTimeout = 5000
+                }.getInputStream().bufferedReader().use { reader ->
+                    buildString {
+                        val buffer = CharArray(4096)
+                        while (length < 64 * 1024) {
+                            val count = reader.read(buffer, 0, minOf(buffer.size, 64 * 1024 - length))
+                            if (count < 0) break
+                            append(buffer, 0, count)
+                        }
+                    }
+                }
             }
             content = text
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             content = null
         }
@@ -983,44 +995,12 @@ private fun ChangelogCard(
                         )
                     }
                     else -> {
-                        val contentText = content!!
-                        val previewText = remember(contentText) {
-                            val lines = contentText.lines()
-                            if (lines.size <= 2) contentText
-                            else lines.dropLast(2).joinToString("\n")
-                        }
-                        val bodySize = if (isTablet) MaterialTheme.typography.bodySmall.fontSize else MaterialTheme.typography.labelSmall.fontSize
-                        val primary = MaterialTheme.colorScheme.primary
-                        val onSurface = MaterialTheme.colorScheme.onSurface
-                        val cardConfig = remember(bodySize, primary, onSurface) {
-                            MarkdownRenderConfig.Builder()
-                                .markdownTheme(
-                                    MarkdownTheme(
-                                        textStyle = TextStyle(fontSize = bodySize, lineHeight = bodySize * 1.4f, color = onSurface),
-                                        headStyle = mapOf(
-                                            1 to TextStyle(fontSize = bodySize * 1.2f, lineHeight = bodySize * 1.5f, fontWeight = FontWeight.Bold, color = primary),
-                                            2 to TextStyle(fontSize = bodySize * 1.1f, lineHeight = bodySize * 1.4f, fontWeight = FontWeight.Bold, color = primary),
-                                            3 to TextStyle(fontSize = bodySize, lineHeight = bodySize * 1.3f, fontWeight = FontWeight.SemiBold, color = primary),
-                                        ),
-                                        listTheme = ListTheme(
-                                            markerTextStyle = TextStyle(
-                                                fontSize = bodySize,
-                                                lineHeight = bodySize * 1.4f,
-                                                textAlign = TextAlign.End,
-                                                color = onSurface,
-                                            ),
-                                        ),
-                                    )
-                                )
-                                .build()
-                        }
-                        MarkdownView(
-                            content = previewText,
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
-                                .bottomFade(48.dp),
-                            config = cardConfig,
+                        Text(
+                            text = content.orEmpty().take(2000),
+                            modifier = Modifier.weight(1f).fillMaxWidth().bottomFade(48.dp),
+                            style = if (isTablet) MaterialTheme.typography.bodySmall else MaterialTheme.typography.labelSmall,
+                            maxLines = 12,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = stringResource(R.string.stats_click_for_more),

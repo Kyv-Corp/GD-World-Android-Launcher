@@ -1,16 +1,16 @@
 # GDWorld Android
 
-[Download APK 0.1.6 — ARM64](https://github.com/Kyv-Corp/GD-World-Android-Launcher/releases/download/v000007/GDWorld-Android.apk) · [Release and SHA-256](https://github.com/Kyv-Corp/GD-World-Android-Launcher/releases/tag/v000007) · [Source code](https://github.com/Kyv-Corp/GD-World-Android-Launcher) · [Desktop launcher](https://github.com/Kyv-Corp/GDWorld-Launcher)
+[Download APK 0.1.8 — ARM64](https://github.com/Kyv-Corp/GD-World-Android-Launcher/releases/download/v000009/GDWorld-Android.apk) · [Release and SHA-256](https://github.com/Kyv-Corp/GD-World-Android-Launcher/releases/tag/v000009) · [Source code](https://github.com/Kyv-Corp/GD-World-Android-Launcher) · [Desktop launcher](https://github.com/Kyv-Corp/GDWorld-Launcher)
 
 GDWorld's Android client is based on [ZalithLauncher2Plus](https://github.com/Star1xr/ZalithLauncher2Plus). The exact upstream revision is recorded in `UPSTREAM.json`. GDWorld changes and the original base are distributed under GPLv3; upstream copyright notices are retained.
 
 The home screen provides GDWorld sign-in, selection and automatic preparation of NeoForge packs available to the signed-in account, launch with a server connection, and access to the website account panel. The full Zalith interface is available through **Advanced features**. MobileGlues is the default renderer. Minecraft, NeoForge and mod versions come from the server profile; there are no special rules for individual mods. The Android base supplies renderers, Java and LWJGL; desktop native libraries are not copied.
 
-## Current status
+## Current release
 
-**0.1.6 is a preview release, not a confirmed fix for native game crashes.** Two users report that 0.1.4 ran for over 30 minutes, while identical native JVM crashes started after updating to 0.1.5. The investigation is paused at the owner's request. The 0.1.4 → 0.1.5 source diff changes only the account layout and app version; all 59 native libraries and 67 non-profile assets in the released APKs are byte-identical. This does not rule out an update regression. See [VALIDATION.md](VALIDATION.md) for evidence and limits.
+Android 0.1.8 / `v000009` / versionCode 9 lists **All the Mods 10** and **All the Mods 10 Lite** for signed-in players. The packs use separate installations and join the same server when launched from GDWorld Home. Lite ships without shader packs and several visual mods. The download page lists the [Android device and memory recommendations](https://gd-network.ddns.net/start).
 
-Version 0.1.6 / `v000007` / versionCode 7 was published on 22 November 2026. It uses the original GDWorld signing identity; its exact APK SHA-256 was registered in Gravit before publication. Assets: `GDWorld-Android.apk` and `SHA256SUMS`. Both launcher repositories are now public.
+The APK uses the same signing certificate as 0.1.6. Gravit has the SHA-256 of the published APK registered. Earlier reports of native JVM crashes and device test results are recorded in [VALIDATION.md](VALIDATION.md).
 
 ## Changes in 0.1.6
 
