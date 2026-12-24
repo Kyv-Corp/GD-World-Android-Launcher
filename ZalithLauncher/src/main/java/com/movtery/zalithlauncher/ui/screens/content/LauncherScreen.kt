@@ -122,6 +122,7 @@ import com.movtery.zalithlauncher.ui.screens.main.custom_home.customHomePage
 
 import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.movtery.zalithlauncher.ui.screens.removeAndNavigateTo
+import com.movtery.zalithlauncher.utils.file.readTextAtMost
 import com.movtery.zalithlauncher.utils.PlayTimeUtils
 import com.movtery.zalithlauncher.utils.animation.swapAnimateDpAsState
 import com.movtery.zalithlauncher.viewmodel.HomePageState
@@ -627,8 +628,7 @@ private fun LastLogCard(
                         text = remember(logFile) {
                             try {
                                 logFile.bufferedReader().use { reader ->
-                                    val preview = CharArray(2000)
-                                    String(preview, 0, reader.read(preview).coerceAtLeast(0))
+                                    reader.readTextAtMost(2000)
                                 }
                             } catch (e: Exception) { "" }
                         },
@@ -942,14 +942,7 @@ private fun ChangelogCard(
                     connectTimeout = 5000
                     readTimeout = 5000
                 }.getInputStream().bufferedReader().use { reader ->
-                    buildString {
-                        val buffer = CharArray(4096)
-                        while (length < 64 * 1024) {
-                            val count = reader.read(buffer, 0, minOf(buffer.size, 64 * 1024 - length))
-                            if (count < 0) break
-                            append(buffer, 0, count)
-                        }
-                    }
+                    reader.readTextAtMost(64 * 1024)
                 }
             }
             content = text

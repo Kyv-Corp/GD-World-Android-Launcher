@@ -35,4 +35,5 @@
     <string name="gd_back_home">Back to GDWorld</string>
     <string name="gd_auth_wait">Too many sign-in attempts. Wait 10 seconds and try again; restarting the app is unnecessary.</string>
     <string name="gd_about_upstream">GDWorld Android is based on Zalith Launcher 2 by MovTery and ZalithLauncher2Plus by Star1xr. GDWorld integration: Best_Jaro, Endayt (Kyv-Corp). Source code: GPLv3.</string>
+    <string name="log_preview_truncated">Showing only the end of this large log. The original file is unchanged; share the full file from File Manager.</string>
 </resources>

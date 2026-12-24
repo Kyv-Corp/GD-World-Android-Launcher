@@ -55,6 +55,7 @@ import com.movtery.zalithlauncher.utils.file.shareFile
 import com.movtery.zalithlauncher.utils.getParcelableSafely
 import com.movtery.zalithlauncher.utils.getSerializableSafely
 import com.movtery.zalithlauncher.utils.network.openLink
+import com.movtery.zalithlauncher.utils.file.readLogTail
 import com.movtery.zalithlauncher.utils.string.throwableToString
 import com.movtery.zalithlauncher.viewmodel.LogsUploadViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -152,7 +153,7 @@ class ErrorActivity : BaseAppCompatActivity() {
 
         val crashTips = if (jvmCrash != null && logExists) {
             try {
-                val logContent = logFile.readText()
+                val logContent = logFile.readLogTail().text
                 val mods = ModScanner.scanMods(jvmCrash.gameHome)
                 val crashCtx = CrashContext(
                     exitCode = jvmCrash.code,

@@ -6,6 +6,12 @@ GDWorld's Android client is based on [ZalithLauncher2Plus](https://github.com/St
 
 The home screen provides GDWorld sign-in, selection and automatic preparation of NeoForge packs available to the signed-in account, launch with a server connection, and access to the website account panel. The full Zalith interface is available through **Advanced features**. MobileGlues is the default renderer. Minecraft, NeoForge and mod versions come from the server profile; there are no special rules for individual mods. The Android base supplies renderers, Java and LWJGL; desktop native libraries are not copied.
 
+## Startup fixes prepared for 0.1.9
+
+Two separate reports are addressed: the first player's launcher ran out of its 256 MiB Android heap while composing a dashboard log preview; the second player's OnePlus Nord 4 (Android 16, dark theme) showed black text over the black GDWorld background. The dashboard now reads at most 2,000 characters, log viewing and crash analysis read at most the last 1 MiB, and GDWorld Home explicitly supplies a white foreground. Large-log previews are labelled; original files remain complete and shareable. These are launcher fixes, not a resolution of the historical native JVM crash.
+
+Build and device validation are tracked in [VALIDATION.md](VALIDATION.md). Keep using the published download above until the replacement APK is verified and registered.
+
 ## Current release
 
 Android 0.1.8 / `v000009` / versionCode 9 lists **All the Mods 10** and **All the Mods 10 Lite** for signed-in players. The packs use separate installations and join the same server when launched from GDWorld Home. Lite ships without shader packs and several visual mods. The download page lists the [Android device and memory recommendations](https://gd-network.ddns.net/start).

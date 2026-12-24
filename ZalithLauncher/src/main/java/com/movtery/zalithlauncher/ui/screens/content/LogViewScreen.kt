@@ -27,7 +27,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.NavBackStack
+import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.code_editor.EditorState
@@ -38,6 +40,7 @@ import com.movtery.zalithlauncher.ui.code_editor.scheme.SchemeIDEALight
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.navigateTo
+import com.movtery.zalithlauncher.utils.file.readLogTail
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 import io.github.rosemoe.sora.text.Content
@@ -61,14 +64,16 @@ fun LogViewScreen(
     backStackViewModel: ScreenBackStackViewModel
 ) {
     val isDark = isLauncherInDarkTheme()
+    val truncatedNotice = stringResource(R.string.log_preview_truncated)
 
     var editorState by remember { mutableStateOf<EditorState>(EditorState.Loading) }
 
-    LaunchedEffect(key) {
+    LaunchedEffect(key, truncatedNotice) {
         editorState = EditorState.Loading
         val content = withContext(Dispatchers.IO) {
             runCatching {
-                File(key.logPath).readText()
+                val preview = File(key.logPath).readLogTail()
+                if (preview.truncated) "$truncatedNotice\n\n${preview.text}" else preview.text
             }.getOrElse { e ->
                 Logger.warning("ViewLog", "Unable to read log file!", e)
                 e.message

@@ -115,7 +115,7 @@ fun GdHome(events: EventViewModel, advanced: () -> Unit) {
         if (playerId != null) refreshProfiles()
     }
     MaterialTheme(colorScheme = darkColorScheme(primary = gold, secondary = gold, background = Color.Black, surface = Color(0xff272729))) {
-        Box(Modifier.fillMaxSize()) {
+        Surface(modifier = Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
             Image(painterResource(R.drawable.gd_background), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.72f)).safeDrawingPadding().imePadding()) {
                 val compact = maxWidth < 600.dp

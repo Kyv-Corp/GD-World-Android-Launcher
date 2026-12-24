@@ -2,6 +2,16 @@
 
 Date: 22 November 2026. Results below describe the version and time of each check; historical limits are not claims about later releases.
 
+## 24 December 2026: separate startup reports, 0.1.9 candidate
+
+Synced public main `12b4f3fa14e685cd441f92d772f937940da154e1` before changing code. Published 0.1.8/v000009 comes from `8159a2ef043cdc9ce609636d95b483b12408493c`; the intervening main commit already bounded dashboard log reading and changelog loading.
+
+The first report is an Android launcher OutOfMemoryError, not the historical game JVM SymbolTable crash. ART refused a 265,945,096-byte allocation with a 268,435,456-byte heap growth limit. Inspection of the actual published APK confirms that the obfuscated Compose call first reads the entire file through StringWriter and only then takes 2,000 characters, matching LastLogCard in the release source. The candidate retains main's fix, handles short Reader reads, and bounds the other full-log readers in LogViewScreen and ErrorActivity to the final 1 MiB. Full files are never truncated on disk. Existing upload size checks remain intact. Synthetic tests cover read limits, short reads, UTF-8 small files, empty files, and a large sparse file retaining its final error and original bytes.
+
+The second report concerns OnePlus Nord 4/CPH2663, Android 16/API36, with dark theme confirmed by the owner. Its screenshot shows the header and explicitly white card text, but other text is black on black. GDWorld Home supplied a dark MaterialTheme without setting inherited LocalContentColor. Its root now uses a white-content Surface. The second player's game log ends during modpack startup without a fatal exception or exit; it is not evidence that the first player's OOM or the old native crash happened on this device. No modpack, JVM, renderer, or authentication settings were changed for these fixes.
+
+Build and physical-device verification are pending. No ADB device was connected during this investigation. Raw player logs and tokens are excluded from this repository.
+
 ## Current status and the 0.1.5 regression report
 
 The owner confirms that two affected users played on0.1.4 for over30 minutes without a crash, then began seeing the same native crash after updating to0.1.5. Treat0.1.4 as the reported working baseline; the presence of a similar upstream issue does not exclude a GDWorld regression.
