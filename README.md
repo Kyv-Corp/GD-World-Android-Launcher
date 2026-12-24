@@ -8,7 +8,7 @@ The home screen provides GDWorld sign-in, selection and automatic preparation of
 
 ## Startup fixes prepared for 0.1.9
 
-Two separate reports are addressed: the first player's launcher ran out of its 256 MiB Android heap while composing a dashboard log preview; the second player's OnePlus Nord 4 (Android 16, dark theme) showed black text over the black GDWorld background. The dashboard now reads at most 2,000 characters, log viewing and crash analysis read at most the last 1 MiB, and GDWorld Home explicitly supplies a white foreground. Large-log previews are labelled; original files remain complete and shareable. These are launcher fixes, not a resolution of the historical native JVM crash.
+Two separate reports are addressed: the first player's launcher ran out of its 256 MiB Android heap while composing a dashboard log preview; the second player's OnePlus Nord 4 (Android 16, dark theme) showed black text over the black GDWorld background. The dashboard now reads at most 2,000 characters, log viewing and crash analysis read at most the last 1 MiB, and GDWorld Home inherits the launcher theme and explicitly supplies its matching foreground/background colors. Large-log previews are labelled; original files remain complete and shareable. These are launcher fixes, not a resolution of the historical native JVM crash.
 
 Build and device validation are tracked in [VALIDATION.md](VALIDATION.md). Keep using the published download above until the replacement APK is verified and registered.
 

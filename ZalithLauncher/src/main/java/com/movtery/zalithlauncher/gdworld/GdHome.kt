@@ -11,7 +11,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import android.content.res.Configuration
 import androidx.compose.ui.platform.LocalConfiguration
@@ -68,7 +67,8 @@ fun GdHome(events: EventViewModel, advanced: () -> Unit) {
     var profiles by remember(playerId) { mutableStateOf<List<GdProfile>?>(null) }
     var selected by remember(playerId) { mutableStateOf<String?>(null) }
     var refreshing by remember(playerId) { mutableStateOf(playerId != null) }
-    val gold = Color(0xffffd300)
+    val colors = MaterialTheme.colorScheme
+    val accent = colors.primary
     val genericError = stringResource(R.string.gd_error)
     val installerError = stringResource(R.string.gd_install_error)
     val codeText = stringResource(R.string.gd_code_required)
@@ -114,133 +114,131 @@ fun GdHome(events: EventViewModel, advanced: () -> Unit) {
     LaunchedEffect(playerId) {
         if (playerId != null) refreshProfiles()
     }
-    MaterialTheme(colorScheme = darkColorScheme(primary = gold, secondary = gold, background = Color.Black, surface = Color(0xff272729))) {
-        Surface(modifier = Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
-            Image(painterResource(R.drawable.gd_background), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.72f)).safeDrawingPadding().imePadding()) {
-                val compact = maxWidth < 600.dp
-                val landscape = !compact && LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-                val header: @Composable () -> Unit = {
-                    Row(Modifier.widthIn(max = 480.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Image(painterResource(R.drawable.gd_logo), null, Modifier.size(if (compact || landscape) 48.dp else 64.dp), contentScale = ContentScale.Fit)
-                        Column(Modifier.weight(1f)) {
-                            Text("GDWorld", style = if (landscape) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge, color = gold)
-                            Text(stringResource(R.string.gd_subtitle), color = Color.White)
-                        }
+    Surface(modifier = Modifier.fillMaxSize(), color = colors.background, contentColor = colors.onBackground) {
+        Image(painterResource(R.drawable.gd_background), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        BoxWithConstraints(Modifier.fillMaxSize().background(colors.background.copy(alpha = 0.94f)).safeDrawingPadding().imePadding()) {
+            val compact = maxWidth < 600.dp
+            val landscape = !compact && LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+            val header: @Composable () -> Unit = {
+                Row(Modifier.widthIn(max = 480.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Image(painterResource(R.drawable.gd_logo), null, Modifier.size(if (compact || landscape) 48.dp else 64.dp), contentScale = ContentScale.Fit)
+                    Column(Modifier.weight(1f)) {
+                        Text("GDWorld", style = if (landscape) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge, color = accent)
+                        Text(stringResource(R.string.gd_subtitle), color = colors.onBackground)
                     }
                 }
-                val sessionControls: @Composable () -> Unit = {
-                    Text(account!!.username, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (refreshing) LinearProgressIndicator(Modifier.fillMaxWidth(), color = gold)
-                    else if (profiles.isNullOrEmpty()) {
-                        Text(if (profiles == null) genericError else stringResource(R.string.gd_no_profiles))
-                    }
-                    profiles.orEmpty().forEach { profile ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected == profile.id, onClick = { selected = profile.id }, enabled = !busy && !refreshing)
-                            Text(profile.title)
-                        }
-                    }
-                    TextButton(enabled = !busy && !refreshing, onClick = { run { refreshProfiles() } }) {
-                        Text(stringResource(R.string.generic_refresh))
-                    }
-                    Button(modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !busy && !refreshing && selected != null, colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color.Black), onClick = { run {
-                        val (name, address) = GdPack.prepare(context, checkNotNull(selected)) { progress = it }
-                        val version = withTimeout(15000) { VersionsManager.versions.first { versions -> versions.any { it.getVersionName() == name } }.first { it.getVersionName() == name } }
-                        status = launchingText
-                        events.sendEvent(EventViewModel.Event.Launch.PlayServer(version, address))
-                    } }) { Text(stringResource(R.string.gd_play)) }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        TextButton(enabled = !busy, onClick = { uri.openUri("https://gd-network.ddns.net/cabinet") }) { Text(stringResource(R.string.gd_cabinet)) }
-                        TextButton(enabled = !busy && !refreshing, onClick = { run {
-                            withContext(Dispatchers.IO) { GdSession.clear() }
-                            account?.let { AccountsManager.deleteAccount(it) }
-                        } }) { Text(stringResource(R.string.gd_logout)) }
+            }
+            val sessionControls: @Composable () -> Unit = {
+                Text(account!!.username, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (refreshing) LinearProgressIndicator(Modifier.fillMaxWidth(), color = accent)
+                else if (profiles.isNullOrEmpty()) {
+                    Text(if (profiles == null) genericError else stringResource(R.string.gd_no_profiles))
+                }
+                profiles.orEmpty().forEach { profile ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected == profile.id, onClick = { selected = profile.id }, enabled = !busy && !refreshing)
+                        Text(profile.title)
                     }
                 }
-                val accountCard: @Composable () -> Unit = {
-                    Card(Modifier.widthIn(max = if (landscape) 640.dp else 480.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xff272729), contentColor = Color.White)) {
-                        Column(Modifier.fillMaxWidth().padding(if (compact || landscape) 16.dp else 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            if (!signedIn) {
-                                OutlinedTextField(login, { login = it }, enabled = !busy, singleLine = true, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), label = { Text(stringResource(R.string.gd_login)) }, modifier = Modifier.fillMaxWidth())
-                                OutlinedTextField(password, { password = it }, enabled = !busy, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next), visualTransformation = PasswordVisualTransformation(), label = { Text(stringResource(R.string.gd_password)) }, modifier = Modifier.fillMaxWidth())
-                                OutlinedTextField(totp, { totp = it }, enabled = !busy, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }), label = { Text(stringResource(R.string.gd_totp)) }, modifier = Modifier.fillMaxWidth())
-                                Button(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = !busy && login.isNotBlank() && password.isNotEmpty(), onClick = { run {
-                                    val session = runInterruptible(Dispatchers.IO) { GravitClient().use { it.login(login.trim(), password, totp.trim()) } }
-                                    val profile = session.getJSONObject("playerProfile")
-                                    withContext(Dispatchers.IO) { GdSession.write(session) }
-                                    val gd = Account(uniqueUUID = "gdworld", username = profile.getString("username"), profileId = profile.getString("uuid"), accountType = "GDWorld", accessToken = UUID.randomUUID().toString(), expiresAt = Long.MAX_VALUE)
-                                    AccountsManager.suspendSaveAccount(gd)
-                                    password = ""; totp = ""
-                                } }) { Text(stringResource(R.string.gd_sign_in)) }
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    TextButton(onClick = { uri.openUri("https://gd-network.ddns.net/auth/register") }) { Text(stringResource(R.string.gd_register)) }
-                                    TextButton(onClick = { uri.openUri("https://gd-network.ddns.net/auth/reset") }) { Text(stringResource(R.string.gd_reset)) }
+                TextButton(enabled = !busy && !refreshing, onClick = { run { refreshProfiles() } }) {
+                    Text(stringResource(R.string.generic_refresh))
+                }
+                Button(modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !busy && !refreshing && selected != null, onClick = { run {
+                    val (name, address) = GdPack.prepare(context, checkNotNull(selected)) { progress = it }
+                    val version = withTimeout(15000) { VersionsManager.versions.first { versions -> versions.any { it.getVersionName() == name } }.first { it.getVersionName() == name } }
+                    status = launchingText
+                    events.sendEvent(EventViewModel.Event.Launch.PlayServer(version, address))
+                } }) { Text(stringResource(R.string.gd_play)) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TextButton(enabled = !busy, onClick = { uri.openUri("https://gd-network.ddns.net/cabinet") }) { Text(stringResource(R.string.gd_cabinet)) }
+                    TextButton(enabled = !busy && !refreshing, onClick = { run {
+                        withContext(Dispatchers.IO) { GdSession.clear() }
+                        account?.let { AccountsManager.deleteAccount(it) }
+                    } }) { Text(stringResource(R.string.gd_logout)) }
+                }
+            }
+            val accountCard: @Composable () -> Unit = {
+                Card(Modifier.widthIn(max = if (landscape) 640.dp else 480.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer, contentColor = colors.onSurface)) {
+                    Column(Modifier.fillMaxWidth().padding(if (compact || landscape) 16.dp else 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (!signedIn) {
+                            OutlinedTextField(login, { login = it }, enabled = !busy, singleLine = true, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), label = { Text(stringResource(R.string.gd_login)) }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(password, { password = it }, enabled = !busy, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next), visualTransformation = PasswordVisualTransformation(), label = { Text(stringResource(R.string.gd_password)) }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(totp, { totp = it }, enabled = !busy, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }), label = { Text(stringResource(R.string.gd_totp)) }, modifier = Modifier.fillMaxWidth())
+                            Button(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = !busy && login.isNotBlank() && password.isNotEmpty(), onClick = { run {
+                                val session = runInterruptible(Dispatchers.IO) { GravitClient().use { it.login(login.trim(), password, totp.trim()) } }
+                                val profile = session.getJSONObject("playerProfile")
+                                withContext(Dispatchers.IO) { GdSession.write(session) }
+                                val gd = Account(uniqueUUID = "gdworld", username = profile.getString("username"), profileId = profile.getString("uuid"), accountType = "GDWorld", accessToken = UUID.randomUUID().toString(), expiresAt = Long.MAX_VALUE)
+                                AccountsManager.suspendSaveAccount(gd)
+                                password = ""; totp = ""
+                            } }) { Text(stringResource(R.string.gd_sign_in)) }
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                TextButton(onClick = { uri.openUri("https://gd-network.ddns.net/auth/register") }) { Text(stringResource(R.string.gd_register)) }
+                                TextButton(onClick = { uri.openUri("https://gd-network.ddns.net/auth/reset") }) { Text(stringResource(R.string.gd_reset)) }
+                            }
+                        } else if (!landscape) {
+                            sessionControls()
+                        }
+                        if (signedIn) Text(stringResource(R.string.gd_pack))
+                        if (operation != null) {
+                            val current = progress
+                            if (current != null) {
+                                Text(stringResource(current.textRes), color = accent)
+                                GdProgressBar(current.fraction)
+                                if (current.completedBytes != null && current.totalBytes != null) {
+                                    Text(stringResource(R.string.gd_bytes, formatFileSize(current.completedBytes), formatFileSize(current.totalBytes)))
                                 }
-                            } else if (!landscape) {
-                                sessionControls()
-                            }
-                            if (signedIn) Text(stringResource(R.string.gd_pack))
-                            if (operation != null) {
-                                val current = progress
-                                if (current != null) {
-                                    Text(stringResource(current.textRes), color = gold)
-                                    GdProgressBar(current.fraction)
-                                    if (current.completedBytes != null && current.totalBytes != null) {
-                                        Text(stringResource(R.string.gd_bytes, formatFileSize(current.completedBytes), formatFileSize(current.totalBytes)))
-                                    }
-                                    if (current.detail.isNotEmpty()) Text(current.detail, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                } else LinearProgressIndicator(Modifier.fillMaxWidth(), color = gold)
-                            }
-                            tasks.forEach { task ->
-                                key(task.id) {
-                                    val fraction by task.progress.collectAsStateWithLifecycle()
-                                    val message by task.message.collectAsStateWithLifecycle()
-                                    message?.let { AndroidStringText(it) }
-                                    GdProgressBar(fraction.takeIf { it >= 0f })
-                                    TextButton(onClick = { TaskSystem.cancelTask(task) }) { Text(stringResource(R.string.gd_cancel)) }
-                                }
-                            }
-                            if (status.isNotEmpty()) Text(status, color = if (failed) Color(0xffffaaaa) else gold)
-                            if (operation != null) TextButton(onClick = { operation?.cancel() }) { Text(stringResource(R.string.gd_cancel)) }
+                                if (current.detail.isNotEmpty()) Text(current.detail, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            } else LinearProgressIndicator(Modifier.fillMaxWidth(), color = accent)
                         }
+                        tasks.forEach { task ->
+                            key(task.id) {
+                                val fraction by task.progress.collectAsStateWithLifecycle()
+                                val message by task.message.collectAsStateWithLifecycle()
+                                message?.let { AndroidStringText(it) }
+                                GdProgressBar(fraction.takeIf { it >= 0f })
+                                TextButton(onClick = { TaskSystem.cancelTask(task) }) { Text(stringResource(R.string.gd_cancel)) }
+                            }
+                        }
+                        if (status.isNotEmpty()) Text(status, color = if (failed) colors.error else accent)
+                        if (operation != null) TextButton(onClick = { operation?.cancel() }) { Text(stringResource(R.string.gd_cancel)) }
                     }
                 }
-                val footer: @Composable () -> Unit = {
-                    FlowRow(Modifier.widthIn(max = 480.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(enabled = !busy, onClick = { settings = true }) { Text(stringResource(R.string.gd_settings)) }
-                        TextButton(enabled = !busy, onClick = advanced) { Text(stringResource(R.string.gd_advanced)) }
-                    }
+            }
+            val footer: @Composable () -> Unit = {
+                FlowRow(Modifier.widthIn(max = 480.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(enabled = !busy, onClick = { settings = true }) { Text(stringResource(R.string.gd_settings)) }
+                    TextButton(enabled = !busy, onClick = advanced) { Text(stringResource(R.string.gd_advanced)) }
                 }
-                if (landscape) {
-                    Row(Modifier.widthIn(max = 1100.dp).fillMaxSize().align(Alignment.TopCenter).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                        Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                            header()
-                            if (signedIn) sessionControls()
-                            footer()
-                        }
-                        Column(Modifier.weight(1.8f).fillMaxHeight().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-                            accountCard()
-                        }
-                    }
-                } else {
-                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            }
+            if (landscape) {
+                Row(Modifier.widthIn(max = 1100.dp).fillMaxSize().align(Alignment.TopCenter).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                         header()
-                        accountCard()
+                        if (signedIn) sessionControls()
                         footer()
                     }
+                    Column(Modifier.weight(1.8f).fillMaxHeight().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+                        accountCard()
+                    }
+                }
+            } else {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    header()
+                    accountCard()
+                    footer()
                 }
             }
         }
-        if (settings) AlertDialog(onDismissRequest = { settings = false }, title = { Text(stringResource(R.string.gd_settings)) }, text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                listOf(AppLanguage.RUSSIAN, AppLanguage.ENGLISH, AppLanguage.UKRAINIAN, AppLanguage.BELARUSIAN, AppLanguage.POLISH).forEach { language ->
-                    TextButton(onClick = { AllSettings.launcherLanguage.save(language); applyLanguage(language) }) { Text(stringResource(language.textRes)) }
-                }
-                Text(stringResource(R.string.gd_settings_hint))
-            }
-        }, confirmButton = { TextButton(onClick = { settings = false }) { Text(stringResource(R.string.gd_close)) } })
     }
+    if (settings) AlertDialog(onDismissRequest = { settings = false }, title = { Text(stringResource(R.string.gd_settings)) }, text = {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            listOf(AppLanguage.RUSSIAN, AppLanguage.ENGLISH, AppLanguage.UKRAINIAN, AppLanguage.BELARUSIAN, AppLanguage.POLISH).forEach { language ->
+                TextButton(onClick = { AllSettings.launcherLanguage.save(language); applyLanguage(language) }) { Text(stringResource(language.textRes)) }
+            }
+            Text(stringResource(R.string.gd_settings_hint))
+        }
+    }, confirmButton = { TextButton(onClick = { settings = false }) { Text(stringResource(R.string.gd_close)) } })
 }
 
 @Composable
