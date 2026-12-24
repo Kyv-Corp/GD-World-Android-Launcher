@@ -1,8 +1,8 @@
 # GDWorld Android validation
 
-Date: 22 November 2026. Results below describe the version and time of each check; historical limits are not claims about later releases.
+Updated: 24 December 2026. Results below describe the version and time of each check; historical limits are not claims about later releases.
 
-## 24 December 2026: separate startup reports, 0.1.9 candidate
+## 24 December 2026: separate startup reports, 0.1.9
 
 Synced public main `12b4f3fa14e685cd441f92d772f937940da154e1` before changing code. Published 0.1.8/v000009 comes from `8159a2ef043cdc9ce609636d95b483b12408493c`; the intervening main commit already bounded dashboard log reading and changelog loading.
 
@@ -10,9 +10,12 @@ The first report is an Android launcher OutOfMemoryError, not the historical gam
 
 The second report concerns OnePlus Nord 4/CPH2663, Android 16/API36, with dark theme confirmed by the owner. Its screenshot shows the header and explicitly white card text, but other text is black on black. GDWorld Home supplied a dark MaterialTheme without setting inherited LocalContentColor. Its root now uses a Surface with matching theme background/content colors. The fixed dark-only override and hardcoded text/card/button colors are removed; the existing launcher theme supplies light/dark colors and follows the system by default, respecting an explicit launcher override. The second player's game log ends during modpack startup without a fatal exception or exit; it is not evidence that the first player's OOM or the old native crash happened on this device. No modpack, JVM, renderer, or authentication settings were changed for these fixes.
 
-The first code10/v000010 candidate was canceled before publication to incorporate theme-following behavior; the replacement candidate uses code11/v000011 (version name0.1.9). Build and physical-device verification are pending. No ADB device was connected during this investigation. Raw player logs and tokens are excluded from this repository.
+The first code10/v000010 candidate was canceled before publication to incorporate theme-following behavior; the replacement candidate uses code11/v000011 (version name0.1.9). [CI51612400274](https://github.com/Kyv-Corp/GD-World-Android-Launcher/actions/runs/51612400274) passed the applicable JVM tests (including six new bounded-reading cases), ARM64 Debug and signed Release builds. Physical-device verification is pending. No ADB device was connected during this investigation. Raw player logs and tokens are excluded from this repository.
 
-## Current status and the 0.1.5 regression report
+- Published [0.1.9 / v000011](https://github.com/Kyv-Corp/GD-World-Android-Launcher/releases/tag/v000011), source `97b6cca49ddd3bc53532292af0344a70be7564d9`. Both GitHub asset digests and sizes matched the verified files before publication. APK:176,432,964 bytes; SHA-256 `42b041491d97f7ea2922a0d45434b01434a489cecc1c025073538f407eb7e226`; versionCode11/versionName0.1.9; package `net.gdworld.launcher`; ARM64. APKv2 signature matches the existing certificate `2c3a1c48d5ce6763d089288d50f4ed5257ff7835de82ba6020c9038a827e51fb`. All59 native libraries are byte-identical to the downloaded0.1.8 release.
+- Exact APK hash was registered before publication, preserving all13 previous entries. A credential-free live WSS check accepted this hash and rejected an unknown one. No game-server restart or player authentication was performed. Local verification records are under ignored `dist/releases/0.1.9/`.
+
+## Historical 0.1.5 regression report
 
 The owner confirms that two affected users played on0.1.4 for over30 minutes without a crash, then began seeing the same native crash after updating to0.1.5. Treat0.1.4 as the reported working baseline; the presence of a similar upstream issue does not exclude a GDWorld regression.
 

@@ -1,20 +1,20 @@
 # GDWorld Android
 
-[Download APK 0.1.8 — ARM64](https://github.com/Kyv-Corp/GD-World-Android-Launcher/releases/download/v000009/GDWorld-Android.apk) · [Release and SHA-256](https://github.com/Kyv-Corp/GD-World-Android-Launcher/releases/tag/v000009) · [Source code](https://github.com/Kyv-Corp/GD-World-Android-Launcher) · [Desktop launcher](https://github.com/Kyv-Corp/GDWorld-Launcher)
+[Download APK 0.1.9 — ARM64](https://github.com/Kyv-Corp/GD-World-Android-Launcher/releases/download/v000011/GDWorld-Android.apk) · [Release and SHA-256](https://github.com/Kyv-Corp/GD-World-Android-Launcher/releases/tag/v000011) · [Source code](https://github.com/Kyv-Corp/GD-World-Android-Launcher) · [Desktop launcher](https://github.com/Kyv-Corp/GDWorld-Launcher)
 
 GDWorld's Android client is based on [ZalithLauncher2Plus](https://github.com/Star1xr/ZalithLauncher2Plus). The exact upstream revision is recorded in `UPSTREAM.json`. GDWorld changes and the original base are distributed under GPLv3; upstream copyright notices are retained.
 
 The home screen provides GDWorld sign-in, selection and automatic preparation of NeoForge packs available to the signed-in account, launch with a server connection, and access to the website account panel. The full Zalith interface is available through **Advanced features**. MobileGlues is the default renderer. Minecraft, NeoForge and mod versions come from the server profile; there are no special rules for individual mods. The Android base supplies renderers, Java and LWJGL; desktop native libraries are not copied.
 
-## Startup fixes prepared for 0.1.9
+## Startup fixes in 0.1.9
 
 Two separate reports are addressed: the first player's launcher ran out of its 256 MiB Android heap while composing a dashboard log preview; the second player's OnePlus Nord 4 (Android 16, dark theme) showed black text over the black GDWorld background. The dashboard now reads at most 2,000 characters, log viewing and crash analysis read at most the last 1 MiB, and GDWorld Home inherits the launcher theme and explicitly supplies its matching foreground/background colors. Large-log previews are labelled; original files remain complete and shareable. These are launcher fixes, not a resolution of the historical native JVM crash.
 
-Build and device validation are tracked in [VALIDATION.md](VALIDATION.md). Keep using the published download above until the replacement APK is verified and registered.
+Build and device validation are tracked in [VALIDATION.md](VALIDATION.md). Phone verification of these two reports is still pending.
 
 ## Current release
 
-Android 0.1.8 / `v000009` / versionCode 9 lists **All the Mods 10** and **All the Mods 10 Lite** for signed-in players. The packs use separate installations and join the same server when launched from GDWorld Home. Lite ships without shader packs and several visual mods. The download page lists the [Android device and memory recommendations](https://gd-network.ddns.net/start).
+Android 0.1.9 / `v000011` / versionCode 11 lists **All the Mods 10** and **All the Mods 10 Lite** for signed-in players. The packs use separate installations and join the same server when launched from GDWorld Home. Lite ships without shader packs and several visual mods. The download page lists the [Android device and memory recommendations](https://gd-network.ddns.net/start).
 
 The APK uses the same signing certificate as 0.1.6. Gravit has the SHA-256 of the published APK registered. Earlier reports of native JVM crashes and device test results are recorded in [VALIDATION.md](VALIDATION.md).
 
